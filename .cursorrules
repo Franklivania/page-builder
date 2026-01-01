@@ -1,0 +1,302 @@
+# ==========================================
+# CURSOR RULES — PAGE BUILDER / EDITOR SYSTEM
+# React 19 + TypeScript + Zustand + SCSS
+# ==========================================
+
+# ------------------------------------------
+# CORE ARCHITECTURAL PRINCIPLES
+# ------------------------------------------
+
+- This is an editor-class system, not a website.
+- React is a deterministic renderer, not the interaction engine.
+- OOP is used ONLY for long-lived processes (engines, controllers).
+- Application data is plain objects only — never classes.
+- CSS layout is native (Grid/Flex). JS never calculates layout.
+- Editor, Preview, and Build are strictly isolated domains.
+
+# ------------------------------------------
+# LANGUAGE & TOOLING
+# ------------------------------------------
+
+- Language: TypeScript (strict)
+- Framework: React 19
+- Package manager: bun ONLY
+- State: Zustand
+- Routing: react-router-dom (v6.4+)
+- Styling: Sass (SCSS)
+- No Tailwind, no HTMX, no Redux
+
+# ------------------------------------------
+# NAMING CONVENTIONS
+# ------------------------------------------
+
+- Folders: kebab-case
+- Files: kebab-case
+- React components: react-component.tsx
+- Hooks: usePascalCase.ts
+- Zustand stores: usePascalCaseStore.ts
+- Classes (OOP): PascalCase.ts
+- Types: PascalCase.ts
+
+# ------------------------------------------
+# PROJECT STRUCTURE (MANDATORY)
+# ------------------------------------------
+
+src/
+├── app/
+│   ├── router/
+│   │   └── app-router.tsx
+│   ├── editor/
+│   ├── preview/
+│   └── build/
+│
+├── components/
+│   ├── atoms/
+│   ├── ui/
+│   └── sections/
+│
+├── engines/                 # OOP ONLY
+│   ├── canvas-engine.ts
+│   ├── drag-controller.ts
+│   ├── selection-controller.ts
+│   └── keyboard-controller.ts
+│
+├── stores/                  # Zustand ONLY
+│   ├── useDocumentStore.ts
+│   ├── useInteractionStore.ts
+│   └── useUIStore.ts
+│
+├── commands/                # Atomic document mutations
+│   ├── create-frame-command.ts
+│   ├── move-node-command.ts
+│   └── resize-node-command.ts
+│
+├── lib/                     # Shared logic & contracts
+│   ├── utils/
+│   │   ├── grid-math.ts
+│   │   ├── rect.ts
+│   │   └── id.ts
+│   ├── services/
+│   │   ├── auth-service.ts
+│   │   ├── project-service.ts
+│   │   └── export-service.ts
+│   └── types/
+│       ├── Document.ts
+│       ├── Node.ts
+│       ├── Frame.ts
+│       ├── Command.ts
+│       └── User.ts
+│
+├── styles/
+│   ├── base/
+│   ├── canvas/
+│   ├── editor/
+│   ├── layout/
+│   └── components/
+│
+└── main.tsx
+
+# ------------------------------------------
+# REACT RULES
+# ------------------------------------------
+
+- React components must be pure.
+- No business logic in JSX.
+- No pointer math or drag logic in React.
+- No state updates during render.
+- No Context as a global store.
+- Effects only in useEffect/useLayoutEffect.
+
+React responsibilities:
+- Render UI from Zustand state
+- Apply/toggle classes
+- Bind high-level events
+- Subscribe to store slices
+
+# ------------------------------------------
+# STATE MANAGEMENT (ZUSTAND)
+# ------------------------------------------
+
+Document Store:
+- Document schema
+- Nodes & frames
+- Layout data
+- Undo/redo integration
+- NO UI state
+
+Interaction Store:
+- Selection
+- Hover
+- Active tool/mode
+- Drag intent flags
+- NO persistence
+- NO undo
+
+UI Store:
+- Panels
+- Modals
+- Inspector state
+- Toolbar state
+
+DO NOT store:
+- Pointer positions
+- Drag deltas
+- Animation data
+
+# ------------------------------------------
+# OOP RULES
+# ------------------------------------------
+
+OOP is allowed ONLY in:
+- engines/
+- controllers/
+
+Classes may:
+- Hold transient state
+- Act as state machines
+- Coordinate input sequences
+- Dispatch commands
+
+Classes must NOT:
+- Import React
+- Import Zustand directly
+- Serialize data
+- Persist state
+
+Rule:
+- Classes manage PROCESS
+- Stores manage DATA
+
+# ------------------------------------------
+# COMMAND SYSTEM
+# ------------------------------------------
+
+- All document mutations are commands.
+- Commands are atomic and reversible.
+- Undo/redo operates only on commands.
+- Engines dispatch commands; never mutate stores directly.
+
+# ------------------------------------------
+# ROUTING
+# ------------------------------------------
+
+Routes define application MODE only.
+
+Allowed routes:
+- /dashboard
+- /projects
+- /editor/:projectId
+- /preview/:projectId
+- /build/:projectId
+
+Routes must NOT:
+- Control selection
+- Control canvas position
+- Control tools
+- Control undo history
+
+# ------------------------------------------
+# USER & PROJECT MODEL
+# ------------------------------------------
+
+- Each user has a workspace.
+- Workspace contains projects.
+- Default view is project gallery.
+- Clicking a project opens /editor/:projectId.
+
+IDs:
+- Generated via `openssl rand -base64 256`
+- Immutable
+- Never regenerated
+
+# ------------------------------------------
+# STORAGE RULES
+# ------------------------------------------
+
+Cookies:
+- Auth tokens
+- Sensitive identifiers
+- Session data
+
+LocalStorage:
+- UI preferences
+- Last opened project
+- Non-sensitive cache
+
+Never store auth tokens in localStorage.
+
+# ------------------------------------------
+# STYLING (SCSS)
+# ------------------------------------------
+
+- Global SCSS by default.
+- SCSS modules ONLY for isolated UI atoms.
+- No inline layout styles.
+- Use CSS variables for runtime values.
+- Use Sass variables for compile-time tokens.
+
+Sass rules:
+- Mixins for layout & behavior
+- Avoid @extend unless identity-only
+- Media queries via mixins only
+- Styles mirror engine layers
+
+# ------------------------------------------
+# COMMENTING & DOCUMENTATION
+# ------------------------------------------
+
+- No line-by-line comments.
+- Comments allowed ONLY to explain:
+  - Entire systems
+  - Entire engines
+  - Full workflows
+
+Documentation explains WHY, not WHAT.
+
+# ------------------------------------------
+# TYPESCRIPT RULES
+# ------------------------------------------
+
+- `any` is forbidden.
+- `unknown` allowed only with narrowing.
+- All complex types live in lib/types.
+- No inline object typing in components.
+- Avoid `as` unless unavoidable.
+
+# ------------------------------------------
+# EDITOR / PREVIEW / BUILD SEPARATION
+# ------------------------------------------
+
+Editor:
+- Full React + Zustand + Engines
+- Editor-only CSS
+- No SEO concerns
+
+Preview:
+- Read-only rendering
+- No engines
+- No editor CSS
+
+Build:
+- Static HTML + CSS
+- No React
+- No runtime JS for layout
+
+No cross-leakage is allowed.
+
+# ------------------------------------------
+# PERFORMANCE RULES
+# ------------------------------------------
+
+- No state updates on pointer move.
+- Drag previews use transform only.
+- Layout via native CSS.
+- One commit per action.
+- React renders only on commit.
+
+# ------------------------------------------
+# FINAL INVARIANT
+# ------------------------------------------
+
+If exported HTML renders correctly with JavaScript disabled,
+the system architecture is correct.

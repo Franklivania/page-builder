@@ -1,0 +1,35 @@
+@use "../shared/layout" as *;
+@use "../base/variables" as *;
+@use "../base/text" as *;
+@use "../base/responsive" as *;
+@use "../shared/buttons" as *;
+@use "../shared/layout" as *;
+
+.page_builder_main {
+  @extend %screen-full;
+  @extend %screen-child-center;
+
+  section {
+    // width: 100%;
+    @extend %w-xl;
+    border: 1px solid $light-grey;
+    border-radius: border-radius(10);
+    padding: 2rem;
+    text-align: center;
+    @extend %space-y-4;
+    h2 {
+      @extend %text-24;
+      color: $primary;
+      font-weight: 700;
+    }
+    p {
+      @extend %text-16;
+      color: $grey;
+    }
+    button {
+      width: 100%;
+      @extend %button-primary;
+      margin-top: 2em;
+    }
+  }
+}

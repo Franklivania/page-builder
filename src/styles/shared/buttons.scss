@@ -1,0 +1,153 @@
+@use "sass:color";
+@use "sass:math";
+@use "../base/variables" as *;
+@use "../base/text" as *;
+@use "../base/responsive" as *;
+
+%button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-family: $font-family;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+  border-radius: border-radius(10);
+  padding: 1rem 2rem;
+  @extend %text-16;
+  
+  @include media("<phone") {
+    padding: 0.875rem 1.5rem;
+    font-size: math.div(14 * 0.875, 10) * 1rem;
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+%button-primary {
+  @extend %button-base;
+  background-color: $primary;
+  color: $white;
+  
+  &:hover:not(:disabled) {
+    background-color: color.adjust($primary, $lightness: -5%);
+  }
+  
+  &:active:not(:disabled) {
+    background-color: color.adjust($primary, $lightness: -10%);
+  }
+}
+
+%button-secondary {
+  @extend %button-base;
+  background-color: $secondary;
+  color: $white;
+  
+  &:hover:not(:disabled) {
+    background-color: color.adjust($secondary, $lightness: -5%);
+  }
+  
+  &:active:not(:disabled) {
+    background-color: color.adjust($secondary, $lightness: -10%);
+  }
+}
+
+%button-accent {
+  @extend %button-base;
+  background-color: $accent;
+  color: $primary;
+  
+  &:hover:not(:disabled) {
+    background-color: color.adjust($accent, $lightness: -5%);
+  }
+  
+  &:active:not(:disabled) {
+    background-color: color.adjust($accent, $lightness: -10%);
+  }
+}
+
+%button-ghost {
+  @extend %button-base;
+  background-color: transparent;
+  color: $primary;
+  border: 1px solid transparent;
+  
+  &:hover:not(:disabled) {
+    background-color: rgba($primary, 0.1);
+  }
+  
+  &:active:not(:disabled) {
+    background-color: rgba($primary, 0.2);
+  }
+}
+
+%button-destructive {
+  @extend %button-base;
+  background-color: $red;
+  color: $white;
+  
+  &:hover:not(:disabled) {
+    background-color: color.adjust($red, $lightness: -5%);
+  }
+  
+  &:active:not(:disabled) {
+    background-color: color.adjust($red, $lightness: -10%);
+  }
+}
+
+%button-outline {
+  @extend %button-base;
+  background-color: transparent;
+  color: $primary;
+  border: 1px solid $primary;
+  
+  &:hover:not(:disabled) {
+    background-color: $primary;
+    color: $white;
+  }
+  
+  &:active:not(:disabled) {
+    background-color: color.adjust($primary, $lightness: -5%);
+    border-color: color.adjust($primary, $lightness: -5%);
+  }
+}
+
+%button-link {
+  @extend %button-base;
+  background-color: transparent;
+  color: $primary;
+  padding: 0.5rem 1rem;
+  border-radius: border-radius(5);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  
+  &:hover:not(:disabled) {
+    color: color.adjust($primary, $lightness: -10%);
+    text-decoration-thickness: 2px;
+  }
+  
+  &:active:not(:disabled) {
+    color: color.adjust($primary, $lightness: -15%);
+  }
+  
+  &:disabled {
+    text-decoration: none;
+  }
+}
+

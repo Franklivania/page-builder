@@ -1,0 +1,57 @@
+@use "sass:math";
+
+$black: #020202;
+$white: #f2f2f2;
+$primary: #05204A;
+$secondary: #BFACAA;
+$accent: #E1E2EF;
+$grey: #8D8D8D;
+$light-grey: #D9D9D9;
+$dark-grey: #4D4D4D;
+$red: #FF0000;
+$green: #00FF00;
+$blue: #0000FF;
+$yellow: #FFFF00;
+$purple: #800080;
+$orange: #FFA500;
+
+
+@function border-radius($px) {
+  @if $px >= 9999 {
+    @return 9999px;
+  }
+  @return math.div($px, 10) * 1rem;
+}
+
+%w-xs   { width: 12rem; }
+%w-sm   { width: 20rem; }
+%w-md   { width: 28rem; }
+%w-lg   { width: 36rem; }
+%w-xl   { width: 48rem; }
+%w-2xl  { width: 56rem; }
+%w-3xl  { width: 64rem; }
+%w-4xl  { width: 72rem; }
+%w-5xl  { width: 80rem; }
+%w-6xl  { width: 96rem; }
+%w-7xl  { width: 112rem; }
+%w-8xl  { width: 128rem; }
+%w-full  { width: 100%; }
+%w-auto  { width: auto; }
+%w-fit   { width: fit-content; }
+%w-min   { width: min-content; }
+%w-max   { width: max-content; }
+%w-screen { width: 100vw; }
+%w-min-content { width: min-content; }
+%w-max-content { width: max-content; }
+%w-fit-content { width: fit-content; }
+%w-min-content { width: min-content; }
+%w-max-content { width: max-content; }
+%w-fit-content { width: fit-content; }
+%w-min-content { width: min-content; }
+%w-max-content { width: max-content; }
+%w-fit-content { width: fit-content; }
+
+
+
+
+$font-family: "Raleway", sans-serif;

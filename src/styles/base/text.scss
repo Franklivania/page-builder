@@ -1,0 +1,33 @@
+@use "sass:math";
+@use "./responsive" as *;
+@use "./variables" as *;
+
+// Text size placeholders from 10px up to 52px (in rems)
+// Usage: @extend %text-12; (for 12px)
+// Line height is proportional but consistent (1.2)
+// Includes responsive override for mobile
+
+@for $i from 10 through 52 {
+  %text-#{$i} {
+    font-size: math.div($i, 10) * 1rem;
+    line-height: 1.2;
+    font-family: $font-family;
+    @include media("<phone") {
+      font-size: math.div($i * 0.875, 10) * 1rem;
+    }
+  }
+}
+
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/Raleway.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Raleway";
+  src: url("/fonts/Raleway-Italic.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+}

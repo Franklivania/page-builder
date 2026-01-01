@@ -1,0 +1,47 @@
+@use "sass:string";
+@use "sass:map";
+
+$breakpoints: (
+  "phone": 768px,
+  "tablet": 1024px,
+  "desktop": 1440px,
+) !default;
+
+@mixin media($query) {
+  $breakpoint-name: "";
+  $operator: "";
+  
+  @if string.index($query, "<") {
+    $operator: "max";
+    $breakpoint-name: string.slice($query, 2);
+  } @else if string.index($query, ">") {
+    $operator: "min";
+    $breakpoint-name: string.slice($query, 2);
+  }
+  
+  @if map.has-key($breakpoints, $breakpoint-name) {
+    $breakpoint-value: map.get($breakpoints, $breakpoint-name);
+    
+    @if $operator == "max" {
+      @media (max-width: ($breakpoint-value - 1px)) {
+        @content;
+      }
+    } @else if $operator == "min" {
+      @media (min-width: $breakpoint-value) {
+        @content;
+      }
+    }
+  }
+}
+
+%mobile {
+  @include media(">phone") {
+    display: none !important;
+  }
+}
+
+%desktop {
+  @include media("<phone") {
+    display: none !important;
+  }
+}
