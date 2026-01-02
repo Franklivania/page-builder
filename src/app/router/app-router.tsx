@@ -3,6 +3,7 @@ import AppPage from "../page";
 import EditorPage from "../editor/page";
 import PreviewPage from "../preview/page";
 import BuildPage from "../build/page";
+import EditorDisplayPage from "../editor/[id]";
 
 const basePath = '/';
 
@@ -12,8 +13,14 @@ const routes = createBrowserRouter([
     element: <AppPage />,
   },
   {
-    path: `${basePath}editor/:projectId`,
+    path: `${basePath}editor`,
     element: <EditorPage />,
+    children: [
+      {
+        path: ':id',
+        element: <EditorDisplayPage />,
+      },
+    ],
   },
   {
     path: `${basePath}preview/:projectId`,

@@ -5,5 +5,8 @@
 @use "./base/text";
 @use "./shared/layout";
 @use "./shared/buttons";
+@use "./shared/form";
 @use "./app/main-page";
 
+@use "./app/editor/index" as editor;
+@use "./components/index" as components;

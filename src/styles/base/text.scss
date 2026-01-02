@@ -16,6 +16,11 @@
       font-size: math.div($i * 0.875, 10) * 1rem;
     }
   }
+
+  %text-quicksand-#{$i} {
+    font-family: $font-quicksand !important;
+    @extend %text-#{$i};
+  }
 }
 
 @font-face {
@@ -30,4 +35,11 @@
   src: url("/fonts/Raleway-Italic.ttf") format("truetype");
   font-weight: 100 900;
   font-style: italic;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("/fonts/Quicksand.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
 }

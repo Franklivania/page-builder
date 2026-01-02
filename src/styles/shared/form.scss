@@ -1,0 +1,329 @@
+@use "sass:math";
+@use "../base/variables" as *;
+@use "../base/responsive" as *;
+
+// Base input styles - extend this for all form inputs
+%input-base {
+  display: block;
+  width: 100%;
+  font-family: $font-family;
+  font-weight: 400;
+  line-height: 1.5;
+  border: 1px solid $light-grey;
+  font-size: math.div(16, 10) * 1rem;
+  transition: all 0.2s ease;
+  outline: none;
+  
+  @include media("<phone") {
+    padding: 0.875rem 1.25rem;
+    font-size: math.div(14 * 0.875, 10) * 1rem;
+  }
+  
+  &::placeholder {
+    color: $grey;
+    opacity: 0.7;
+  }
+  
+  &:focus {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, 0.1);
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: $light-grey;
+  }
+  
+  &:read-only {
+    background-color: $light-grey;
+    cursor: default;
+  }
+  
+  &:invalid:not(:placeholder-shown) {
+    border-color: $red;
+    
+    &:focus {
+      box-shadow: 0 0 0 3px rgba($red, 0.1);
+    }
+  }
+  
+  // &:valid:not(:placeholder-shown) {
+  //   border-color: $green;
+  // }
+}
+
+// Input element
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+input[type="url"],
+input[type="search"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
+input[type="color"],
+input[type="file"] {
+  @extend %input-base;
+}
+
+// Textarea
+textarea {
+  @extend %input-base;
+  min-height: 8rem;
+  resize: vertical;
+  
+  @include media("<phone") {
+    min-height: 6rem;
+  }
+}
+
+// Select
+select {
+  @extend %input-base;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2305204A' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1.5rem center;
+  background-size: 1rem;
+  padding-right: 3.5rem;
+  
+  @include media("<phone") {
+    padding-right: 3rem;
+    background-position: right 1.25rem center;
+  }
+  
+  &:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2305204A' d='M6 3L11 8H1z'/%3E%3C/svg%3E");
+  }
+  
+  &::-ms-expand {
+    display: none;
+  }
+  
+  option {
+    background-color: var(--bg-color, #{$white});
+    color: var(--text-color, #{$black});
+    padding: 0.5rem;
+  }
+}
+
+// Checkbox and Radio
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+  height: 1.25rem;
+  width: 1.25rem;
+  cursor: pointer;
+  accent-color: $primary;
+  margin-right: 0.5rem;
+  
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+// Range input
+input[type="range"] {
+  @extend %input-base;
+  height: 0.5rem;
+  padding: 0;
+  background: $light-grey;
+  border: none;
+  border-radius: border-radius(5);
+  cursor: pointer;
+  
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    background: $primary;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  
+  &::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    background: $primary;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+}
+
+// Label
+label {
+  display: block;
+  font-family: $font-family;
+  font-weight: 500;
+  color: var(--text-color, #{$black});
+  margin-bottom: 0.5rem;
+  font-size: math.div(14, 10) * 1rem;
+  
+  @include media("<phone") {
+    font-size: math.div(12 * 0.875, 10) * 1rem;
+  }
+  
+  &.required::after {
+    content: " *";
+    color: $red;
+  }
+}
+
+// Fieldset and Legend
+fieldset {
+  border: 1px solid $light-grey;
+  border-radius: border-radius(10);
+  padding: 1.5rem;
+  margin: 0;
+  margin-bottom: 1.5rem;
+  
+  @include media("<phone") {
+    padding: 1rem;
+  }
+}
+
+legend {
+  font-family: $font-family;
+  font-weight: 600;
+  color: var(--text-color, #{$black});
+  padding: 0 0.5rem;
+  font-size: math.div(18, 10) * 1rem;
+  
+  @include media("<phone") {
+    font-size: math.div(16 * 0.875, 10) * 1rem;
+  }
+}
+
+// Form group - wrapper for label + input
+%form-group {
+  margin-bottom: 1.5rem;
+  
+  @include media("<phone") {
+    margin-bottom: 1.25rem;
+  }
+  
+  label {
+    margin-bottom: 0.5rem;
+  }
+  
+  input,
+  textarea,
+  select {
+    margin-bottom: 0;
+  }
+  
+  small,
+  .form-hint {
+    display: block;
+    margin-top: 0.25rem;
+    color: $grey;
+    font-size: math.div(12, 10) * 1rem;
+  }
+  
+  .form-error {
+    display: block;
+    margin-top: 0.25rem;
+    color: $red;
+    font-size: math.div(12, 10) * 1rem;
+  }
+}
+
+// Form row - horizontal layout
+%form-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  
+  @include media("<phone") {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  > * {
+    flex: 1;
+  }
+}
+
+// Input sizes
+%input-sm {
+  padding: 0.75rem 1rem;
+  font-size: math.div(14, 10) * 1rem;
+  
+  @include media("<phone") {
+    padding: 0.625rem 0.875rem;
+    font-size: math.div(12 * 0.875, 10) * 1rem;
+  }
+}
+
+%input-lg {
+  padding: 1.25rem 2rem;
+  font-size: math.div(18, 10) * 1rem;
+  
+  @include media("<phone") {
+    padding: 1rem 1.5rem;
+    font-size: math.div(16 * 0.875, 10) * 1rem;
+  }
+}
+
+// Input variants
+%input-outline {
+  background-color: transparent;
+  border-width: 2px;
+}
+
+%input-filled {
+  background-color: $light-grey;
+  border-color: transparent;
+  
+  &:focus {
+    background-color: $white;
+    border-color: $primary;
+  }
+}
+
+%input-ghost {
+  background-color: transparent;
+  border-color: transparent;
+  border-bottom-color: $light-grey;
+  border-radius: 0;
+  padding-left: 0;
+  padding-right: 0;
+  
+  &:focus {
+    border-bottom-color: $primary;
+    box-shadow: none;
+  }
+}
+
+// Form container
+%form-container {
+  max-width: 100%;
+  
+  form {
+    width: 100%;
+  }
+}
+
+// Form actions (button group at bottom of form)
+%form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  justify-content: flex-end;
+  
+  @include media("<phone") {
+    flex-direction: column;
+    margin-top: 1.5rem;
+    
+    button {
+      width: 100%;
+    }
+  }
+}

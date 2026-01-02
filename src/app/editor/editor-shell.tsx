@@ -8,7 +8,7 @@ import type { PointerEvent as InputPointerEvent, KeyboardEvent as InputKeyboardE
 import type { Frame } from '@/lib/types/Frame';
 
 export default function EditorShell() {
-  const { projectId } = useParams<{ projectId: string }>();
+  const { id } = useParams<{ id: string }>();
   const canvasRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<CanvasEngine | null>(null);
   const documentStore = useDocumentStore();
@@ -16,13 +16,13 @@ export default function EditorShell() {
   const canvasState = useRef({ scale: 1.0, translationX: 0, translationY: 0 });
 
   useEffect(() => {
-    if (projectId) {
-      const project = loadProject(projectId);
+    if (id) {
+      const project = loadProject(id);
       if (project) {
         documentStore.setDocument(project.document);
       }
     }
-  }, [projectId, documentStore]);
+  }, [id, documentStore]);
 
   useEffect(() => {
     const engine = new CanvasEngine(
