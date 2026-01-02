@@ -1,0 +1,94 @@
+@use "../../base/variables" as *;
+@use "../../base/text" as *;
+@use "../../shared/layout" as *;
+@use "../../shared/buttons" as *;
+
+.editor_control_center_container {
+  position: absolute;
+  bottom: 2em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 20em;
+  background: adjust-color($color: $black, $lightness: 5%);
+  border-radius: border-radius(8);
+
+  display: flex;
+  align-items: center;
+  gap: 1em;
+
+  button {
+    // @extend %button-ghost;
+    color: $white !important;
+    padding: 0.5em 0.5em;
+    border-radius: border-radius(8);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+
+    &:hover {
+      background: adjust-color($color: $black, $lightness: 12%);
+      // color: $black !important;
+    }
+  }
+
+  .control_center_button {
+    position: relative;
+  }
+
+  .control_center_tooltip {
+    position: absolute;
+    bottom: calc(100% + 0.75em);
+    left: 50%;
+    transform: translateX(-50%) translateY(0.25em);
+    opacity: 0;
+    pointer-events: none;
+    background: adjust-color($color: $black, $lightness: 8%);
+    color: $white;
+    padding: 0.5em 0.75em;
+    border-radius: border-radius(6);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 1px solid adjust-color($color: $white, $lightness: -70%);
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid adjust-color($color: $black, $lightness: 8%);
+    }
+  }
+
+  .control_center_button:hover .control_center_tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  #main_controls_container {
+    width: max-content;
+    padding: 0.5em;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  #more_options_container {
+    width: max-content;
+    padding: 0.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid adjust-color($color: $white, $lightness: -60%);
+  }
+}

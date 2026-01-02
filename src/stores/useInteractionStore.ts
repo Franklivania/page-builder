@@ -1,11 +1,14 @@
 import { create } from 'zustand';
 
+import type { ToolType } from '../lib/types/FrameControls';
+
 interface InteractionStore {
   selectedFrameIds: string[];
   hoveredFrameId: string | null;
   isDragging: boolean;
   isPanning: boolean;
-  activeTool: string | null;
+  activeTool: ToolType;
+  isTypingInTextContainer: boolean;
   setSelectedFrameIds: (ids: string[]) => void;
   addSelectedFrameId: (id: string) => void;
   removeSelectedFrameId: (id: string) => void;
@@ -14,7 +17,8 @@ interface InteractionStore {
   setHoveredFrameId: (id: string | null) => void;
   setIsDragging: (isDragging: boolean) => void;
   setIsPanning: (isPanning: boolean) => void;
-  setActiveTool: (tool: string | null) => void;
+  setActiveTool: (tool: ToolType) => void;
+  setIsTypingInTextContainer: (isTyping: boolean) => void;
 }
 
 export const useInteractionStore = create<InteractionStore>((set) => ({
@@ -23,6 +27,7 @@ export const useInteractionStore = create<InteractionStore>((set) => ({
   isDragging: false,
   isPanning: false,
   activeTool: null,
+  isTypingInTextContainer: false,
 
   setSelectedFrameIds: (ids: string[]) => {
     set({ selectedFrameIds: ids });
@@ -70,8 +75,17 @@ export const useInteractionStore = create<InteractionStore>((set) => ({
     set({ isPanning });
   },
 
-  setActiveTool: (tool: string | null) => {
-    set({ activeTool: tool });
+  setActiveTool: (tool: ToolType) => {
+    set((state) => {
+      if (state.activeTool === tool) {
+        return { activeTool: null };
+      }
+      return { activeTool: tool };
+    });
+  },
+
+  setIsTypingInTextContainer: (isTyping: boolean) => {
+    set({ isTypingInTextContainer: isTyping });
   },
 }));
 
