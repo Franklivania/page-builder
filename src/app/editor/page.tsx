@@ -1,7 +1,38 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ProjectCard from "@/components/atoms/project-card";
 import { Icon } from "@iconify/react";
+import { useUserStore } from "@/stores/useUserStore";
+import { useProjectsStore } from "@/stores/useProjectsStore";
 
 export default function EditorPage() {
+  const navigate = useNavigate();
+  const { initializeUser } = useUserStore();
+  const { projects, loadProjects, createNewProject, deleteProject } = useProjectsStore();
+
+  useEffect(() => {
+    initializeUser();
+    loadProjects();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleNewProject = () => {
+    try {
+      const project = createNewProject();
+      navigate(`/editor/${project.id}`);
+    } catch (error) {
+      console.error('Failed to create new project:', error);
+    }
+  };
+
+  const handleProjectDelete = () => {
+    try {
+      loadProjects();
+    } catch (error) {
+      console.error('Failed to reload projects:', error);
+    }
+  };
+
   return (
     <div role="region" aria-label="Editor">
       <header>
@@ -47,7 +78,7 @@ export default function EditorPage() {
         <div role="group" aria-label="Projects container header" className="projects_container_header">
           <h3>Recents</h3>
           <aside>
-            <button type="button">
+            <button type="button" onClick={handleNewProject} className="new_project_button">
               <Icon icon="ion:add-outline" width={16} height={16} />
               New Project
             </button>
@@ -55,7 +86,26 @@ export default function EditorPage() {
         </div>
 
         <div role="group" aria-label="Projects container" className="projects_container">
-          <ProjectCard title="Project 1" description="Description 1" preview={<img src="/images/project-1.jpg" alt="Project 1" />} id="1"   />
+          {projects.length === 0 ? (
+            <p>No projects yet. Create your first project!</p>
+          ) : (
+            projects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                id={project.id}
+                title={project.name}
+                description={project.metadata?.createdAt ? new Date(project.metadata.createdAt).toLocaleDateString() : undefined}
+                onDelete={() => {
+                  try {
+                    deleteProject(project.id);
+                    handleProjectDelete();
+                  } catch (error) {
+                    console.error('Failed to delete project:', error);
+                  }
+                }}
+              />
+            ))
+          )}
         </div>
       </main>
     </div>

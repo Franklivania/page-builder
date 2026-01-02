@@ -8,8 +8,7 @@ div[role="region"][aria-label="Editor"] {
   display: grid;
   grid-template-areas:
     "header header"
-    "nav main"
-  ;
+    "nav main";
   grid-template-columns: 300px 1fr;
   grid-template-rows: 60px 1fr;
   overflow-x: hidden;
@@ -133,6 +132,12 @@ div[role="region"][aria-label="Editor"] {
     button {
       @extend %button-ghost;
       @extend %text-12;
+    }
+
+    .new_project_button {
+      font-family: $font-quicksand;
+      font-size: 0.8em;
+      @extend %button-ghost;
     }
   }
 }

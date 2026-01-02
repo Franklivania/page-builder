@@ -29,18 +29,16 @@ export const useDocumentStore = create<DocumentStore>((set, get) => ({
 
   executeCommand: (command: Command) => {
     const state = get();
-    const inverseCommand = command.execute();
-    const newDocument = { ...state.document };
-    newDocument.metadata = {
-      ...newDocument.metadata,
-      updatedAt: Date.now(),
-    };
-
-    set({
-      document: newDocument,
-      undoStack: [...state.undoStack, inverseCommand],
-      redoStack: [],
-    });
+    try {
+      const result = command.execute(state.document);
+      set({
+        document: result.newDocument,
+        undoStack: [...state.undoStack, result.inverse],
+        redoStack: [],
+      });
+    } catch (error) {
+      console.error('Failed to execute command:', error);
+    }
   },
 
   undo: () => {
@@ -48,18 +46,16 @@ export const useDocumentStore = create<DocumentStore>((set, get) => ({
     if (state.undoStack.length === 0) return;
 
     const lastCommand = state.undoStack[state.undoStack.length - 1];
-    const inverseCommand = lastCommand.execute();
-    const newDocument = { ...state.document };
-    newDocument.metadata = {
-      ...newDocument.metadata,
-      updatedAt: Date.now(),
-    };
-
-    set({
-      document: newDocument,
-      undoStack: state.undoStack.slice(0, -1),
-      redoStack: [...state.redoStack, inverseCommand],
-    });
+    try {
+      const result = lastCommand.execute(state.document);
+      set({
+        document: result.newDocument,
+        undoStack: state.undoStack.slice(0, -1),
+        redoStack: [...state.redoStack, result.inverse],
+      });
+    } catch (error) {
+      console.error('Failed to undo command:', error);
+    }
   },
 
   redo: () => {
@@ -67,18 +63,16 @@ export const useDocumentStore = create<DocumentStore>((set, get) => ({
     if (state.redoStack.length === 0) return;
 
     const lastCommand = state.redoStack[state.redoStack.length - 1];
-    const inverseCommand = lastCommand.execute();
-    const newDocument = { ...state.document };
-    newDocument.metadata = {
-      ...newDocument.metadata,
-      updatedAt: Date.now(),
-    };
-
-    set({
-      document: newDocument,
-      undoStack: [...state.undoStack, inverseCommand],
-      redoStack: state.redoStack.slice(0, -1),
-    });
+    try {
+      const result = lastCommand.execute(state.document);
+      set({
+        document: result.newDocument,
+        undoStack: [...state.undoStack, result.inverse],
+        redoStack: state.redoStack.slice(0, -1),
+      });
+    } catch (error) {
+      console.error('Failed to redo command:', error);
+    }
   },
 
   canUndo: () => {

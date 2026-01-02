@@ -1,6 +1,7 @@
 import type { CanvasState, CanvasBounds } from '../lib/types/Canvas';
 import type { Frame } from '../lib/types/Frame';
 import type { PointerEvent, KeyboardEvent, WheelEvent } from '../lib/types/Input';
+import type { Command } from '../lib/types/Command';
 import { clampScale, calculateCanvasBounds } from '../lib/utils/pan-zoom';
 import { PanZoomController } from './PanZoomController';
 import { DragController } from './DragController';
@@ -38,13 +39,41 @@ export class CanvasEngine {
   private dragController: DragController;
   private selectionController: SelectionController;
   private keyboardController: KeyboardController;
-  private onCommand: (command: any) => void;
+  private onCommand: (command: Command) => void;
   private onStateChange: (state: CanvasState) => void;
   private frames: Frame[] = [];
+  private getSelectedFrameIds: () => string[];
+  private setIsDragging: (isDragging: boolean) => void;
+  private setSelectedFrameIds: (ids: string[]) => void;
+  private toggleSelectedFrameId: (id: string) => void;
+  private clearSelection: () => void;
+  private undo: () => void;
+  private redo: () => void;
+  private canUndo: () => boolean;
+  private canRedo: () => boolean;
+  private getIsTypingInTextContainer: () => boolean;
+  private getActiveTool: () => import('../lib/types/FrameControls').ToolType;
+  private setActiveTool: (tool: import('../lib/types/FrameControls').ToolType) => void;
+  private getSelectedTemplate: () => import('../lib/types/FrameTemplate').FrameTemplate | null;
+  private setSelectedTemplate: (template: import('../lib/types/FrameTemplate').FrameTemplate | null) => void;
 
   constructor(
-    onCommand: (command: any) => void,
-    onStateChange: (state: CanvasState) => void
+    onCommand: (command: Command) => void,
+    onStateChange: (state: CanvasState) => void,
+    getSelectedFrameIds: () => string[],
+    setIsDragging: (isDragging: boolean) => void,
+    setSelectedFrameIds: (ids: string[]) => void,
+    toggleSelectedFrameId: (id: string) => void,
+    clearSelection: () => void,
+    undo: () => void,
+    redo: () => void,
+    canUndo: () => boolean,
+    canRedo: () => boolean,
+    getIsTypingInTextContainer: () => boolean,
+    getActiveTool: () => import('../lib/types/FrameControls').ToolType,
+    setActiveTool: (tool: import('../lib/types/FrameControls').ToolType) => void,
+    getSelectedTemplate: () => import('../lib/types/FrameTemplate').FrameTemplate | null,
+    setSelectedTemplate: (template: import('../lib/types/FrameTemplate').FrameTemplate | null) => void
   ) {
     this.state = {
       scale: 1.0,
@@ -53,6 +82,20 @@ export class CanvasEngine {
     };
     this.onCommand = onCommand;
     this.onStateChange = onStateChange;
+    this.getSelectedFrameIds = getSelectedFrameIds;
+    this.setIsDragging = setIsDragging;
+    this.setSelectedFrameIds = setSelectedFrameIds;
+    this.toggleSelectedFrameId = toggleSelectedFrameId;
+    this.clearSelection = clearSelection;
+    this.undo = undo;
+    this.redo = redo;
+    this.canUndo = canUndo;
+    this.canRedo = canRedo;
+    this.getIsTypingInTextContainer = getIsTypingInTextContainer;
+    this.getActiveTool = getActiveTool;
+    this.setActiveTool = setActiveTool;
+    this.getSelectedTemplate = getSelectedTemplate;
+    this.setSelectedTemplate = setSelectedTemplate;
 
     this.panZoomController = new PanZoomController(
       (state) => this.updateTransform(state),
@@ -62,18 +105,36 @@ export class CanvasEngine {
     this.dragController = new DragController(
       (command) => this.onCommand(command),
       () => this.getState(),
-      () => this.frames
+      () => this.frames,
+      this.getSelectedFrameIds,
+      this.setIsDragging
     );
 
     this.selectionController = new SelectionController(
       (command) => this.onCommand(command),
-      () => this.frames
+      () => this.frames,
+      this.setSelectedFrameIds,
+      this.toggleSelectedFrameId,
+      this.clearSelection,
+      this.getActiveTool
     );
     this.selectionController.setGetState(() => this.getState());
+    this.selectionController.setGetSelectedTemplate(() => this.getSelectedTemplate());
+    this.selectionController.setSetSelectedTemplate((template) => this.setSelectedTemplate(template));
 
     this.keyboardController = new KeyboardController(
       (command) => this.onCommand(command),
-      () => this.getState()
+      () => this.getState(),
+      this.undo,
+      this.redo,
+      this.canUndo,
+      this.canRedo,
+      this.getSelectedFrameIds,
+      this.setIsDragging,
+      this.clearSelection,
+      this.getIsTypingInTextContainer,
+      this.getActiveTool,
+      this.setActiveTool
     );
   }
 
@@ -100,6 +161,10 @@ export class CanvasEngine {
 
   getCanvasBounds(): CanvasBounds {
     return calculateCanvasBounds(this.frames);
+  }
+
+  getSelectionController(): SelectionController {
+    return this.selectionController;
   }
 
   handlePointerEvent(event: PointerEvent): void {

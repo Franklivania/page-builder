@@ -1,10 +1,17 @@
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useUserStore } from "@/stores/useUserStore";
 
 export default function AppPage() {
   const navigate = useNavigate();
+  const { initializeUser } = useUserStore();
+
+  useEffect(() => {
+    initializeUser();
+  }, [initializeUser]);
 
   const onNavigate = () => {
-    navigate('/editor')
+    navigate(`/editor`);
   }
 
   return (

@@ -1,9 +1,12 @@
 import type { Command } from '../lib/types/Command';
 import type { Frame } from '../lib/types/Frame';
 import type { PointerEvent } from '../lib/types/Input';
-import { useInteractionStore } from '../stores/useInteractionStore';
+import type { ToolType } from '../lib/types/FrameControls';
 import { screenToCanvas } from '../lib/utils/pan-zoom';
 import { rectContainsPoint } from '../lib/utils/rect';
+import { CreateFrameCommand } from '../commands/create-frame-command';
+import { CreateTextCommand } from '../commands/create-text-command';
+import { CreateImageCommand } from '../commands/create-image-command';
 
 /**
  * SelectionController handles frame selection logic.
@@ -32,12 +35,36 @@ import { rectContainsPoint } from '../lib/utils/rect';
 export class SelectionController {
   private getFrames: () => Frame[];
   private getState: (() => { scale: number; translationX: number; translationY: number }) | null = null;
+  private setSelectedFrameIds: (ids: string[]) => void;
+  private toggleSelectedFrameId: (id: string) => void;
+  private clearSelection: () => void;
+  private onCommand: (command: Command) => void;
+  private getActiveTool: () => ToolType;
+  private getSelectedTemplate: (() => import('../lib/types/FrameTemplate').FrameTemplate | null) | null = null;
+  private setSelectedTemplate: ((template: import('../lib/types/FrameTemplate').FrameTemplate | null) => void) | null = null;
 
   constructor(
-    _onCommand: (command: Command) => void,
-    getFrames: () => Frame[]
+    onCommand: (command: Command) => void,
+    getFrames: () => Frame[],
+    setSelectedFrameIds: (ids: string[]) => void,
+    toggleSelectedFrameId: (id: string) => void,
+    clearSelection: () => void,
+    getActiveTool: () => ToolType
   ) {
+    this.onCommand = onCommand;
     this.getFrames = getFrames;
+    this.setSelectedFrameIds = setSelectedFrameIds;
+    this.toggleSelectedFrameId = toggleSelectedFrameId;
+    this.clearSelection = clearSelection;
+    this.getActiveTool = getActiveTool;
+  }
+
+  setGetSelectedTemplate(getSelectedTemplate: () => import('../lib/types/FrameTemplate').FrameTemplate | null): void {
+    this.getSelectedTemplate = getSelectedTemplate;
+  }
+
+  setSetSelectedTemplate(setSelectedTemplate: (template: import('../lib/types/FrameTemplate').FrameTemplate | null) => void): void {
+    this.setSelectedTemplate = setSelectedTemplate;
   }
 
   setGetState(getState: () => { scale: number; translationX: number; translationY: number }): void {
@@ -53,17 +80,47 @@ export class SelectionController {
       
       const canvasPoint = screenToCanvas(event.x, event.y, state.scale, state.translationX, state.translationY);
       const frame = this.findFrameAtPoint(canvasPoint.x, canvasPoint.y);
-
-      const interactionStore = useInteractionStore.getState();
+      const activeTool = this.getActiveTool();
 
       if (frame) {
+        if (activeTool) {
+          return;
+        }
         if (event.ctrlKey || event.metaKey) {
-          interactionStore.toggleSelectedFrameId(frame.id);
+          this.toggleSelectedFrameId(frame.id);
         } else {
-          interactionStore.setSelectedFrameIds([frame.id]);
+          this.setSelectedFrameIds([frame.id]);
         }
       } else {
-        interactionStore.clearSelection();
+        if (activeTool === 'frame') {
+          const template = this.getSelectedTemplate ? this.getSelectedTemplate() : null;
+          const command = new CreateFrameCommand({
+            x: canvasPoint.x,
+            y: canvasPoint.y,
+            template: template || undefined,
+            type: 'frame',
+          });
+          this.onCommand(command);
+          if (template && this.setSelectedTemplate) {
+            this.setSelectedTemplate(null);
+          }
+          return;
+        } else if (activeTool === 'text') {
+          const command = new CreateTextCommand({
+            x: canvasPoint.x,
+            y: canvasPoint.y,
+          });
+          this.onCommand(command);
+          return;
+        } else if (activeTool === 'image') {
+          const command = new CreateImageCommand({
+            x: canvasPoint.x,
+            y: canvasPoint.y,
+          });
+          this.onCommand(command);
+          return;
+        }
+        this.clearSelection();
       }
     }
   }

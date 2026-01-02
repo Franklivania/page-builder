@@ -1,9 +1,9 @@
 import type { Command } from '../lib/types/Command';
 import type { CanvasState } from '../lib/types/Canvas';
 import type { KeyboardEvent } from '../lib/types/Input';
-import { useDocumentStore } from '../stores/useDocumentStore';
-import { useInteractionStore } from '../stores/useInteractionStore';
+import type { ToolType } from '../lib/types/FrameControls';
 import { MoveFrameCommand } from '../commands/move-frame-command';
+import { DeleteFrameCommand } from '../commands/delete-frame-command';
 
 const NUDGE_DISTANCE = 10;
 
@@ -36,13 +36,43 @@ const NUDGE_DISTANCE = 10;
 export class KeyboardController {
   private onCommand: (command: Command) => void;
   private getState: () => CanvasState;
+  private undo: () => void;
+  private redo: () => void;
+  private canUndo: () => boolean;
+  private canRedo: () => boolean;
+  private getSelectedFrameIds: () => string[];
+  private setIsDragging: (isDragging: boolean) => void;
+  private clearSelection: () => void;
+  private getIsTypingInTextContainer: () => boolean;
+  private getActiveTool: () => ToolType;
+  private setActiveTool: (tool: ToolType) => void;
 
   constructor(
     onCommand: (command: Command) => void,
-    getState: () => CanvasState
+    getState: () => CanvasState,
+    undo: () => void,
+    redo: () => void,
+    canUndo: () => boolean,
+    canRedo: () => boolean,
+    getSelectedFrameIds: () => string[],
+    setIsDragging: (isDragging: boolean) => void,
+    clearSelection: () => void,
+    getIsTypingInTextContainer: () => boolean,
+    getActiveTool: () => ToolType,
+    setActiveTool: (tool: ToolType) => void
   ) {
     this.onCommand = onCommand;
     this.getState = getState;
+    this.undo = undo;
+    this.redo = redo;
+    this.canUndo = canUndo;
+    this.canRedo = canRedo;
+    this.getSelectedFrameIds = getSelectedFrameIds;
+    this.setIsDragging = setIsDragging;
+    this.clearSelection = clearSelection;
+    this.getIsTypingInTextContainer = getIsTypingInTextContainer;
+    this.getActiveTool = getActiveTool;
+    this.setActiveTool = setActiveTool;
   }
 
   handleKeyboardEvent(event: KeyboardEvent): void {
@@ -58,32 +88,67 @@ export class KeyboardController {
       } else if (event.key.startsWith('Arrow')) {
         this.handleArrowKey(event.key, event.altKey || false);
         if (event.preventDefault) event.preventDefault();
+      } else if (event.key === 'f' || event.key === 'F') {
+        if (!this.getIsTypingInTextContainer()) {
+          this.handleToolToggle('frame');
+          if (event.preventDefault) event.preventDefault();
+        }
+      } else if (event.key === 't' || event.key === 'T') {
+        if (!this.getIsTypingInTextContainer()) {
+          this.handleToolToggle('text');
+          if (event.preventDefault) event.preventDefault();
+        }
+      } else if (event.key === 'i' || event.key === 'I') {
+        if (!this.getIsTypingInTextContainer()) {
+          this.handleToolToggle('image');
+          if (event.preventDefault) event.preventDefault();
+        }
+      } else if (event.key === 'Backspace' || event.key === 'Delete') {
+        if (!this.getIsTypingInTextContainer()) {
+          this.handleDelete();
+          if (event.preventDefault) event.preventDefault();
+        }
       }
     }
   }
 
+  private handleDelete(): void {
+    const selectedIds = this.getSelectedFrameIds();
+    if (selectedIds.length > 0) {
+      const command = new DeleteFrameCommand(selectedIds);
+      this.onCommand(command);
+      this.clearSelection();
+    }
+  }
+
+  private handleToolToggle(tool: ToolType): void {
+    const currentTool = this.getActiveTool();
+    if (currentTool === tool) {
+      this.setActiveTool(null);
+    } else {
+      this.setActiveTool(tool);
+    }
+  }
+
   private handleUndo(): void {
-    const store = useDocumentStore.getState();
-    if (store.canUndo()) {
-      store.undo();
+    if (this.canUndo()) {
+      this.undo();
     }
   }
 
   private handleRedo(): void {
-    const store = useDocumentStore.getState();
-    if (store.canRedo()) {
-      store.redo();
+    if (this.canRedo()) {
+      this.redo();
     }
   }
 
   private handleEscape(): void {
-    const interactionStore = useInteractionStore.getState();
-    interactionStore.setIsDragging(false);
-    interactionStore.clearSelection();
+    this.setIsDragging(false);
+    this.clearSelection();
   }
 
   private handleArrowKey(key: string, altKey: boolean): void {
-    const selectedIds = useInteractionStore.getState().selectedFrameIds;
+    const selectedIds = this.getSelectedFrameIds();
 
     if (selectedIds.length === 0) return;
 

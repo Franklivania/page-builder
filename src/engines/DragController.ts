@@ -2,7 +2,6 @@ import type { Command } from '../lib/types/Command';
 import type { Frame } from '../lib/types/Frame';
 import type { CanvasState } from '../lib/types/Canvas';
 import type { PointerEvent } from '../lib/types/Input';
-import { useInteractionStore } from '../stores/useInteractionStore';
 import { MoveFrameCommand } from '../commands/move-frame-command';
 import { screenToCanvas } from '../lib/utils/pan-zoom';
 import { rectContainsPoint } from '../lib/utils/rect';
@@ -40,15 +39,21 @@ export class DragController {
   private onCommand: (command: Command) => void;
   private getState: () => CanvasState;
   private getFrames: () => Frame[];
+  private getSelectedFrameIds: () => string[];
+  private setIsDragging: (isDragging: boolean) => void;
 
   constructor(
     onCommand: (command: Command) => void,
     getState: () => CanvasState,
-    getFrames: () => Frame[]
+    getFrames: () => Frame[],
+    getSelectedFrameIds: () => string[],
+    setIsDragging: (isDragging: boolean) => void
   ) {
     this.onCommand = onCommand;
     this.getState = getState;
     this.getFrames = getFrames;
+    this.getSelectedFrameIds = getSelectedFrameIds;
+    this.setIsDragging = setIsDragging;
   }
 
   handlePointerEvent(event: PointerEvent): void {
@@ -84,14 +89,14 @@ export class DragController {
   }
 
   private startDrag(x: number, y: number, frameId: string): void {
-    const selectedIds = useInteractionStore.getState().selectedFrameIds;
+    const selectedIds = this.getSelectedFrameIds();
 
     this.draggedFrameIds = selectedIds.includes(frameId) ? selectedIds : [frameId];
     this.dragStartX = x;
     this.dragStartY = y;
 
     this.isDragging = true;
-    useInteractionStore.getState().setIsDragging(true);
+    this.setIsDragging(true);
   }
 
   private updateDrag(_x: number, _y: number): void {
@@ -114,7 +119,7 @@ export class DragController {
       this.onCommand(command);
     }
 
-    useInteractionStore.getState().setIsDragging(false);
+    this.setIsDragging(false);
 
     this.isDragging = false;
     this.draggedFrameIds = [];

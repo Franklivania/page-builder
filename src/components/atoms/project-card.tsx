@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { deleteProject } from '@/lib/services/project-storage-service';
 
 interface ProjectCardProps {
   id: string;
@@ -50,7 +49,6 @@ export default function ProjectCard({ id, title, description, preview, onDelete 
 
   const handleDelete = () => {
     if (confirm('Are you sure you want to delete this project?')) {
-      deleteProject(id);
       onDelete?.();
     }
     setContextMenuVisible(false);

@@ -1,6 +1,5 @@
 import type { Command } from '../lib/types/Command';
 import type { Document } from '../lib/types/Document';
-import { useDocumentStore } from '../stores/useDocumentStore';
 
 export class MoveFrameCommand implements Command {
   private frameIds: string[];
@@ -13,10 +12,7 @@ export class MoveFrameCommand implements Command {
     this.deltaY = deltaY;
   }
 
-  execute(): Command {
-    const store = useDocumentStore.getState();
-    const document = store.document;
-
+  execute(document: Document): { newDocument: Document; inverse: Command } {
     const newFrames = document.frames.map((frame) => {
       if (this.frameIds.includes(frame.id)) {
         return {
@@ -31,11 +27,16 @@ export class MoveFrameCommand implements Command {
     const newDocument: Document = {
       ...document,
       frames: newFrames,
+      metadata: {
+        ...document.metadata,
+        updatedAt: Date.now(),
+      },
     };
 
-    useDocumentStore.setState({ document: newDocument });
-
-    return new MoveFrameCommand(this.frameIds, -this.deltaX, -this.deltaY);
+    return {
+      newDocument,
+      inverse: new MoveFrameCommand(this.frameIds, -this.deltaX, -this.deltaY),
+    };
   }
 
   inverse(): Command {

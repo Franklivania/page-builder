@@ -1,0 +1,90 @@
+@use "../../shared/layout" as *;
+@use "../../base/variables" as *;
+@use "../../base/text" as *;
+@use "./editor-controls-section.scss" as *;
+@use "./page-section-manager.scss" as *;
+
+#editor_display_editor_page {
+  @extend %screen-full;
+
+  header[aria-label="Editor Display Header"] {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 45em;
+    height: 1.7em;
+    background: adjust-color($color: $black, $lightness: 5%);
+    z-index: 999;
+    border-bottom-right-radius: border-radius(12);
+    border-bottom-left-radius: border-radius(12);
+  }
+
+  aside[aria-label="Page Section Manager"] {
+    position: absolute;
+    top: 1em;
+    left: 1em;
+    width: 15em;
+    height: calc(100vh - 2em);
+    background: adjust-color($color: $black, $lightness: 5%);
+    border-radius: border-radius(12);
+    margin: auto 0;
+
+    button {
+      color: $white !important;
+    }
+
+    div {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      color: $white;
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5em 0.75em;
+        border-bottom: 1px solid adjust-color($color: $white, $lightness: -60%);
+
+        .minimised_page_title {
+          @extend %text-12;
+          margin: 0 0 0 -10em;
+        }
+      }
+
+      &.minimized {
+        height: auto;
+        overflow: visible;
+
+        header {
+          border: none !important;
+        }
+
+        > *:not(header) {
+          display: none;
+        }
+      }
+    }
+
+    &:has(div.minimized) {
+      height: auto;
+    }
+  }
+
+  aside[aria-label="Editor Controls"] {
+    position: absolute;
+    top: 1em;
+    right: 1em;
+    width: 17em;
+    height: calc(100vh - 2em);
+    background: adjust-color($color: $black, $lightness: 5%);
+    border-radius: border-radius(12);
+    margin: auto 0;
+
+    &:has(#editor_controls_container.minimized) {
+      height: auto;
+    }
+  }
+}

@@ -1,0 +1,53 @@
+@use "../../base/variables" as *;
+@use "../../shared/layout" as *;
+@use "../../base/text" as *;
+
+#editor_controls_container {
+  width: 100%;
+  height: 100%;
+  padding: 0.5em;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+
+  button {
+    color: $white !important;
+    font-size: 0.75em !important;
+    font-family: $font-quicksand !important;
+    padding: 0.5em 1em;
+    border-radius: border-radius(8);
+
+    &.active {
+      background-color: adjust-color($color: $black, $lightness: 8%);
+      border: 1px solid adjust-color($color: $white, $lightness: -80%);
+    }
+  }
+
+  #editor_controls_toolbar_section {
+    width: max-content;
+    height: max-content;
+    display: flex;
+    gap: 0.25em;
+    color: $white !important;
+    background-color: adjust-color($color: $black, $lightness: 14%);
+    padding: 0.25em;
+    border-radius: border-radius(8);
+  }
+
+  #editor_controls_main_controls_section {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
+    min-height: 0;
+  }
+
+  &.minimized {
+    height: auto;
+
+    #editor_controls_main_controls_section {
+      display: none;
+    }
+  }
+}

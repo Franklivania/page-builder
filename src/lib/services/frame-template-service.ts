@@ -1,6 +1,8 @@
-import { FrameTemplate } from '../types/FrameTemplate';
-import { Frame } from '../types/Frame';
+import type { FrameTemplate } from '../types/FrameTemplate';
+import type { Document } from '../types/Document';
+import type { Frame } from '../types/Frame';
 import { generateId } from '../utils/id';
+import { getNextFrameName } from '../utils/frame-naming';
 
 const TEMPLATES: FrameTemplate[] = [
   { deviceType: 'desktop', name: 'small', width: 640, height: 480 },
@@ -30,9 +32,11 @@ export function getTemplate(deviceType: string, templateName: string): FrameTemp
   return template || null;
 }
 
-export function createFrameFromTemplate(template: FrameTemplate, x: number, y: number): Frame {
+export function createFrameFromTemplate(template: FrameTemplate, x: number, y: number, document?: Document): Frame {
   return {
     id: generateId(),
+    name: document ? getNextFrameName(document, 'frame') : 'Frame 1',
+    type: 'frame',
     x,
     y,
     width: template.width,

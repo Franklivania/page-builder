@@ -1,6 +1,5 @@
 import type { Command } from '../lib/types/Command';
 import type { Document } from '../lib/types/Document';
-import { useDocumentStore } from '../stores/useDocumentStore';
 
 export class ResizeFrameCommand implements Command {
   private frameId: string;
@@ -9,25 +8,25 @@ export class ResizeFrameCommand implements Command {
   private oldWidth: number;
   private oldHeight: number;
 
-  constructor(frameId: string, newWidth: number, newHeight: number) {
+  constructor(frameId: string, newWidth: number, newHeight: number, oldWidth?: number, oldHeight?: number) {
     this.frameId = frameId;
     this.newWidth = newWidth;
     this.newHeight = newHeight;
-    this.oldWidth = 0;
-    this.oldHeight = 0;
+    this.oldWidth = oldWidth ?? 0;
+    this.oldHeight = oldHeight ?? 0;
   }
 
-  execute(): Command {
-    const store = useDocumentStore.getState();
-    const document = store.document;
-
+  execute(document: Document): { newDocument: Document; inverse: Command } {
     const frame = document.frames.find((f) => f.id === this.frameId);
     if (!frame) {
-      return new ResizeFrameCommand(this.frameId, 0, 0);
+      return {
+        newDocument: document,
+        inverse: new ResizeFrameCommand(this.frameId, 0, 0),
+      };
     }
 
-    this.oldWidth = frame.width;
-    this.oldHeight = frame.height;
+    const savedOldWidth = this.oldWidth || frame.width;
+    const savedOldHeight = this.oldHeight || frame.height;
 
     const newFrames = document.frames.map((f) => {
       if (f.id === this.frameId) {
@@ -43,11 +42,16 @@ export class ResizeFrameCommand implements Command {
     const newDocument: Document = {
       ...document,
       frames: newFrames,
+      metadata: {
+        ...document.metadata,
+        updatedAt: Date.now(),
+      },
     };
 
-    useDocumentStore.setState({ document: newDocument });
-
-    return new ResizeFrameCommand(this.frameId, this.oldWidth, this.oldHeight);
+    return {
+      newDocument,
+      inverse: new ResizeFrameCommand(this.frameId, savedOldWidth, savedOldHeight),
+    };
   }
 
   inverse(): Command {

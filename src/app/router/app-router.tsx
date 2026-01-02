@@ -15,12 +15,10 @@ const routes = createBrowserRouter([
   {
     path: `${basePath}editor`,
     element: <EditorPage />,
-    children: [
-      {
-        path: ':id',
-        element: <EditorDisplayPage />,
-      },
-    ],
+  },
+  {
+    path: `${basePath}editor/:id`,
+    element: <EditorDisplayPage />,
   },
   {
     path: `${basePath}preview/:projectId`,
